@@ -41,5 +41,5 @@ func main(){
 		current_letter_sequence_value = letter_sequence_value_target
 	}
 
-	fmt.Println("Total stes:",total_steps)
+	fmt.Println("Total steps:",total_steps)
 }
