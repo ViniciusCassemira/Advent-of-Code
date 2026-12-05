@@ -1,45 +1,63 @@
 package main
 
 import (
-	"fmt"
-	"AdventOfCode/internal"
+    "fmt"
+    "strings"
+    "AdventOfCode/internal"
 )
 
-var initial_letter rune = 'r'
-var current_letter_sequence_value int = 0
+var letterSequence = map[rune]int{'r': 0, 'o': 1, 'y': 2, 'g': 3, 'b': 4, 'v': 5}
+var letterAmount = make(map[rune]int)
 
-var total_steps int = 0
+func dist(from, to rune) int {
+    size := len(letterSequence)
+    d := (letterSequence[to] - letterSequence[from] + size) % size
+    if d == 0 {
+        d = size
+    }
+    return d
+}
 
-func main(){
+func main() {
+    input, err := internal.FromFile("./inputs/day2.txt")
+    if err != nil {
+        fmt.Println("Error loading input:", err)
+        return
+    }
+    input = strings.TrimSpace(input)
 
-	// Lendo input do desafio
-	input, err := internal.FromFile("./inputs/day2.txt")
-	if err != nil {
-		fmt.Println("Error loading input:", err)
-		return
-	}	
-	letterSequence := make(map[rune]int)
-	letterSequence['r'] = 0
-	letterSequence['o'] = 1
-	letterSequence['y'] = 2
-	letterSequence['g'] = 3
-	letterSequence['b'] = 4
-	letterSequence['v'] = 5
+    // Parte 1
+    current := 'r'
+    total := 0
+    for _, l := range input {
+        letterAmount[l]++
+        total += dist(current, l)
+        current = l
+    }
+    fmt.Println("Parte 1:", total)
 
-	// Iterando sobre cada caractere do inputd
-	for _, letter := range input{
-		letter_sequence_value_target := letterSequence[letter]
-		size := len(letterSequence)
-
-		distance := (letter_sequence_value_target - current_letter_sequence_value + size) % size
-
-		if distance == 0 {
-			distance = size
-		}
-
-		total_steps += distance
-		current_letter_sequence_value = letter_sequence_value_target
-	}
-
-	fmt.Println("Total steps:",total_steps)
+    // Parte 2
+    current = 'r'
+    total2 := 0
+    var sb strings.Builder
+    for range input {
+        best := 0
+        var next rune
+        for l, count := range letterAmount {
+            if count == 0 {
+                continue
+            }
+            d := dist(current, l)
+            if d > best {
+                best = d
+                next = l
+            }
+        }
+        letterAmount[next]--
+        total2 += best
+        sb.WriteRune(next)
+        current = next
+    }
+    fmt.Println("Parte 2:", total2)
+    fmt.Println("Programa reorganizado:", sb.String())
 }
